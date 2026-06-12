@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DANA – Group 5 · Finding Solutions: Problems &amp; Process Improvement</title>
+<style>
+  :root{
+    --blue:#1a5276; --blue-l:#d6eaf8; --green:#1e8449; --green-l:#d5f5e3;
+    --red:#c0392b; --red-l:#fadbd8; --orange:#ca6f1e; --orange-l:#fdebd0;
+    --grey:#f4f6f7; --dark:#212f3c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif; background:#eef2f5; color:var(--dark); line-height:1.55;}
+  header{background:linear-gradient(135deg,#1a5276,#2e86c1); color:#fff; padding:24px 20px; text-align:center;}
+  header h1{font-size:1.6em;}
+  header p{opacity:.9; margin-top:6px;}
+  nav{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; background:#fff; padding:10px; position:sticky; top:0; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  nav button{border:none; background:var(--grey); padding:8px 14px; border-radius:20px; cursor:pointer; font-size:.9em; font-weight:600; color:var(--dark);}
+  nav button.active{background:var(--blue); color:#fff;}
+  main{max-width:880px; margin:0 auto; padding:20px;}
+  section{display:none; background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,.08); animation:fade .3s;}
+  section.visible{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  h2{color:var(--blue); margin-bottom:4px;}
+  .time{display:inline-block; background:var(--orange-l); color:var(--orange); font-size:.8em; font-weight:700; padding:2px 10px; border-radius:12px; margin-bottom:14px;}
+  .box{background:var(--grey); border-left:4px solid var(--blue); padding:14px 16px; border-radius:0 8px 8px 0; margin:14px 0;}
+  .card{background:var(--blue-l); border-radius:10px; padding:14px 16px; margin:10px 0;}
+  .card b{color:var(--blue);}
+  button.action{background:var(--blue); color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:600; margin-top:8px;}
+  button.action:hover{background:#154360;}
+  .reveal{display:none; margin-top:10px; background:var(--green-l); padding:10px 14px; border-radius:8px;}
+  .reveal.shown{display:block;}
+  .opt{display:block; width:100%; text-align:left; margin:6px 0; padding:10px 14px; border-radius:8px; border:2px solid #d5dbdb; background:#fff; cursor:pointer; font-size:1em;}
+  .opt:hover{border-color:var(--blue);}
+  .opt.correct{background:var(--green-l); border-color:var(--green);}
+  .opt.wrong{background:var(--red-l); border-color:var(--red);}
+  .gap input, .gap select{padding:6px 10px; border:2px solid #d5dbdb; border-radius:6px; font-size:1em; margin:0 4px;}
+  .gap input.ok, .gap select.ok{border-color:var(--green); background:var(--green-l);}
+  .gap input.no, .gap select.no{border-color:var(--red); background:var(--red-l);}
+  .match-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0;}
+  .match-item{padding:12px; border-radius:8px; border:2px solid #d5dbdb; background:#fff; cursor:pointer; text-align:center; font-weight:600;}
+  .match-item.sel{border-color:var(--orange); background:var(--orange-l);}
+  .match-item.done{border-color:var(--green); background:var(--green-l); cursor:default;}
+  .match-item.shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  table{width:100%; border-collapse:collapse; margin:12px 0;}
+  th,td{border:1px solid #d5dbdb; padding:8px 10px; text-align:left;}
+  th{background:var(--blue-l); color:var(--blue);}
+  .tag{display:inline-block; font-size:.75em; font-weight:700; padding:2px 8px; border-radius:10px; margin-right:6px;}
+  .tag.g{background:var(--green-l); color:var(--green);}
+  .tag.b{background:var(--blue-l); color:var(--blue);}
+  .tag.o{background:var(--orange-l); color:var(--orange);}
+  .tag.r{background:var(--red-l); color:var(--red);}
+  .score{font-size:1.2em; font-weight:700; color:var(--blue); margin-top:14px;}
+  .transcript{display:none; background:#fdfefe; border:1px dashed #aab7b8; padding:16px; border-radius:8px; margin-top:10px; font-size:.95em;}
+  .transcript.shown{display:block;}
+  .transcript p{margin:6px 0;}
+  .role{border-radius:10px; padding:14px; margin:10px 0; border:2px solid;}
+  .nextprev{display:flex; justify-content:space-between; margin-top:20px;}
+  footer{text-align:center; padding:18px; color:#7b8a8b; font-size:.85em;}
+  svg text{font-family:'Segoe UI',Arial,sans-serif;}
+  .say{background:#fff; border:2px solid var(--blue); color:var(--blue); border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:1em; vertical-align:middle; margin-left:8px;}
+  .say:hover{background:var(--blue-l);}
+  .say.playing{background:var(--blue); color:#fff;}
+  .flash{perspective:1000px; cursor:pointer; margin:12px 0; min-height:170px;}
+  .flash-inner{position:relative; width:100%; min-height:170px; transition:transform .5s; transform-style:preserve-3d;}
+  .flash.flipped .flash-inner{transform:rotateY(180deg);}
+  .flash-front,.flash-back{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:12px; padding:18px; display:flex; flex-direction:column; justify-content:center;}
+  .flash-front{background:var(--red-l); border:2px solid var(--red);}
+  .flash-front .label{font-size:.75em; font-weight:700; color:var(--red); margin-bottom:8px;}
+  .flash-front p{font-size:1.1em; font-weight:600;}
+  .flash-back{background:var(--green-l); border:2px solid var(--green); transform:rotateY(180deg);}
+  .flash-back .label{font-size:.75em; font-weight:700; color:var(--green); margin-bottom:6px;}
+  .flash-back .fix{font-weight:700; margin-bottom:6px;}
+  .flash-back .why{font-size:.92em;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Finding Solutions: Problems &amp; Process Improvement 🔧⚙️</h1>
+  <p>DANA · Group 5 · Intermediate · 60 minutes</p>
+</header>
+
+<nav id="nav">
+  <button data-s="s1" class="active">1. Warm-up</button>
+  <button data-s="s2">2. Vocabulary</button>
+  <button data-s="s3">3. Phrasal Verbs</button>
+  <button data-s="s4">4. Idioms</button>
+  <button data-s="s4b">5. Find the Mistake</button>
+  <button data-s="s5">6. Listening</button>
+  <button data-s="s6">7. Grammar</button>
+  <button data-s="s7">8. Role-play</button>
+  <button data-s="s8">9. Wrap-up Quiz</button>
+</nav>
+
+<main>
+
+<!-- ============ 1. WARM-UP ============ -->
+<section id="s1" class="visible">
+  <h2>1 · Warm-up: Review of last class</h2>
+  <span class="time">⏱ 10 min</span>
+  <div class="box">Let's see what you remember! Last class we saw the phrasal verbs <b>follow up (on), break down, roll out</b>, the idiom <b>to be on the same page</b>, and useful phrases for meetings: opening, clarifying, presenting a problem, proposing a solution, agreeing and closing.</div>
+
+  <h3 style="color:var(--blue);">A · Quick quiz</h3>
+  <div id="warmQuiz"></div>
+  <div class="score" id="warmScore"></div>
+
+  <h3 style="color:var(--blue); margin-top:18px;">B · Complete the dialogue</h3>
+  <p style="font-size:.9em; color:#7b8a8b;">A conversation between two colleagues at DANA:</p>
+  <p class="gap"><b>Carolina:</b> Hi Nancy, do you have a minute? I wanted to
+    <select data-a="follow up"><option></option><option>follow up</option><option>break down</option><option>roll out</option></select> on the training budget request from last week.</p>
+  <p class="gap"><b>Nancy:</b> Sure! I'm still
+    <select data-a="breaking down"><option></option><option>breaking down</option><option>following up</option><option>rolling out</option></select> the numbers by department, but I should have an answer by Friday.</p>
+  <p class="gap"><b>Carolina:</b> No problem. And just to
+    <select data-a="clarify"><option></option><option>clarify</option><option>open</option><option>close</option></select> — is the new training schedule for the night shift already approved?</p>
+  <p class="gap"><b>Nancy:</b> Not yet. We're planning to
+    <select data-a="roll out"><option></option><option>roll out</option><option>break down</option><option>follow up</option></select> it gradually, starting with one line.</p>
+  <p class="gap"><b>Carolina:</b> That makes sense. Let's make sure we're
+    <select data-a="on"><option></option><option>on</option><option>in</option><option>at</option></select> the same page before I talk to the supervisors.</p>
+  <p class="gap"><b>Nancy:</b> Agreed.
+    <select data-a="To sum up"><option></option><option>To sum up</option><option>By the way</option><option>I'm confused</option></select>, I'll send you the numbers by Friday, and we can start the pilot next Monday.</p>
+  <button class="action" onclick="checkGaps('s1')">Check answers ✓</button>
+
+  <h3 style="color:var(--blue); margin-top:18px;">C · Speak! Use the word</h3>
+  <div class="card"><b>🎲 Click and answer using the word/phrase in capitals</b>
+    <p id="warmQ" style="margin-top:8px; font-size:1.1em;">Click the button to start!</p>
+    <button class="action" onclick="nextWarm()">Next question ➜</button>
+  </div>
+</section>
+
+<!-- ============ 2. VOCABULARY ============ -->
+<section id="s2">
+  <h2>2 · Vocabulary: Problem-Solving Collocations</h2>
+  <span class="time">⏱ 10 min</span>
+  <div class="box">When a process isn't working well, we use these expressions to talk about how to fix it. Don't learn the words alone — learn them together!</div>
+
+  <div class="card"><b>1. identify the root cause</b> — to find the real reason behind a problem<br>
+  <i>"Before we change anything, we need to <b>identify the root cause</b> of the delays."</i> <span class="tag g">José</span>
+  <button class="say" data-say="Identify the root cause. Before we change anything, we need to identify the root cause of the delays.">🔊</button></div>
+  <div class="card"><b>2. run a pilot</b> — to test a new process on a small scale before using it everywhere<br>
+  <i>"Let's <b>run a pilot</b> in one plant before we roll it out everywhere."</i> <span class="tag b">Gustavo</span>
+  <button class="say" data-say="Run a pilot. Let's run a pilot in one plant before we roll it out everywhere.">🔊</button></div>
+  <div class="card"><b>3. update the procedure</b> — to change the official steps for doing a task<br>
+  <i>"After the new rules, HR had to <b>update the procedure</b> for training new operators."</i> <span class="tag o">Carolina</span>
+  <button class="say" data-say="Update the procedure. After the new rules, HR had to update the procedure for training new operators.">🔊</button></div>
+  <div class="card"><b>4. track the results</b> — to monitor data over time to see if something is working<br>
+  <i>"We'll <b>track the results</b> for a few weeks and then decide what to do."</i> <span class="tag r">Nancy</span>
+  <button class="say" data-say="Track the results. We'll track the results for a few weeks and then decide what to do.">🔊</button></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">A · Match the halves</h3>
+  <p>Click one item on the left, then its partner on the right.</p>
+  <div class="match-grid" id="matchVocab"></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">B · Complete the sentences</h3>
+  <p class="gap">1. Before we change anything, let's <input data-a="identify" size="10"> the root cause of the problem.</p>
+  <p class="gap">2. We should <input data-a="run" size="6"> a small pilot before rolling this out to every plant.</p>
+  <p class="gap">3. After the new safety rules, HR had to <input data-a="update" size="8"> the procedure.</p>
+  <p class="gap">4. Let's <input data-a="track" size="8"> the results for a few weeks to see if it's working.</p>
+  <button class="action" onclick="checkGaps('s2')">Check answers ✓</button>
+</section>
+
+<!-- ============ 3. PHRASAL VERBS ============ -->
+<section id="s3">
+  <h2>3 · Phrasal Verbs</h2>
+  <span class="time">⏱ 8 min</span>
+
+  <div class="card"><b>1. look into (something)</b> — to investigate or examine a problem carefully<br>
+  <i>"Engineering will <b>look into</b> why the defect rate went up."</i>
+  <button class="say" data-say="Look into. Engineering will look into why the defect rate went up.">🔊</button></div>
+  <div class="card"><b>2. come up with (something)</b> — to think of an idea, a plan, or a solution<br>
+  <i>"The team <b>came up with</b> three possible solutions."</i>
+  <button class="say" data-say="Come up with. The team came up with three possible solutions.">🔊</button></div>
+  <div class="card"><b>3. cut back on (something)</b> — to reduce the amount of something<br>
+  <i>"Finance wants to <b>cut back on</b> overtime costs this quarter."</i>
+  <button class="say" data-say="Cut back on. Finance wants to cut back on overtime costs this quarter.">🔊</button></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">Choose the correct phrasal verb</h3>
+  <div id="pvQuiz"></div>
+</section>
+
+<!-- ============ 4. IDIOMS ============ -->
+<section id="s4">
+  <h2>4 · Idioms</h2>
+  <span class="time">⏱ 5 min</span>
+
+  <div class="card"><b>💬 to get to the bottom of (something)</b> — to find the real cause or truth of a problem<br>
+  <i>"We need to <b>get to the bottom of</b> this before we roll out the new process everywhere."</i>
+  <button class="say" data-say="To get to the bottom of something. We need to get to the bottom of this before we roll out the new process everywhere.">🔊</button></div>
+  <div class="card"><b>📐 (to go) back to the drawing board</b> — to start planning again because the previous plan failed<br>
+  <i>"If the pilot doesn't work, we'll go <b>back to the drawing board</b> and try a different approach."</i>
+  <button class="say" data-say="Back to the drawing board. If the pilot doesn't work, we'll go back to the drawing board and try a different approach.">🔊</button></div>
+
+  <div class="box"><b>Talk:</b> Can you think of a time at DANA when a team had to go back to the drawing board? When something goes wrong, who at DANA usually gets to the bottom of it?</div>
+
+  <h3 style="color:var(--blue);">Quick check</h3>
+  <div id="idQuiz"></div>
+</section>
+
+<!-- ============ 5. FIND THE MISTAKE ============ -->
+<section id="s4b">
+  <h2>5 · Find the Mistake 🔍</h2>
+  <span class="time">⏱ 7 min</span>
+  <div class="box">Each card has a sentence with <b>one mistake</b> from today's vocabulary, phrasal verbs or idioms (some review last class too). First, say what the mistake is and correct it. Then <b>click the card</b> to check!</div>
+  <div id="flashCards"></div>
+  <div class="box" style="border-left-color:var(--orange);"><b>👩‍🏫 Tip:</b> Students take turns. One point for finding the mistake + one point for the correct version. Don't flip the card until they try!</div>
+</section>
+
+<!-- ============ 6. LISTENING ============ -->
+<section id="s5">
+  <h2>6 · Listening: The Packaging Problem</h2>
+  <span class="time">⏱ 12 min</span>
+  <div class="box"><b>Situation:</b> Three weeks ago, DANA rolled out a new packaging process for brake pads to reduce damage during shipping. But the number of damaged returns has actually gone up. The Quality, Engineering, HR and Finance teams meet to find out what's happening.<br><br>
+  <b>Before listening:</b> What could cause MORE damaged returns after a "better" packaging process was introduced?</div>
+
+  <div class="card" style="text-align:center;">
+    <b>🎧 Listen to the meeting</b><br>
+    <button class="action" onclick="playMeeting()">🔊 Play the meeting</button>
+  </div>
+
+  <button class="action" onclick="toggleTranscript()">👩‍🏫 Show / hide transcript (teacher)</button>
+  <div class="transcript" id="transcript">
+    <p><b>Pedro (Quality):</b> Thanks for joining, everyone. As you know, we rolled out the new packaging process for the brake pads three weeks ago.</p>
+    <p><b>Marina (Engineering):</b> Right, the new boxes were supposed to reduce damage during shipping.</p>
+    <p><b>Pedro:</b> That's the problem — damaged returns actually went up, from three percent to nine percent.</p>
+    <p><b>Marina:</b> Nine percent? That's a big increase. We need to look into this quickly.</p>
+    <p><b>Sofia (HR):</b> Could it be a training issue? The new process is more complicated, and some operators on the night shift haven't finished the training yet.</p>
+    <p><b>Pedro:</b> That's possible. Let's break down the data by shift and see if the night shift has more damaged returns.</p>
+    <p><b>Diego (Finance):</b> I can help with that — I have the return data by date and shift in a spreadsheet.</p>
+    <p><b>Marina:</b> Good. And if it is a training problem, we'll need to come up with a plan to finish the training fast — but that means more overtime.</p>
+    <p><b>Diego:</b> We do have some budget for overtime this quarter, but we'd need to cut back on other expenses if we use it.</p>
+    <p><b>Pedro:</b> OK. So: Diego breaks down the data by shift, Marina looks into the new packaging design, and Sofia checks the training schedule. Let's meet again on Friday and make sure we're all on the same page before we decide anything.</p>
+    <p><b>All:</b> Sounds good. / Perfect. / See you Friday.</p>
+  </div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">Comprehension questions</h3>
+  <div id="listQuiz"></div>
+
+  <div class="box" style="border-left-color:var(--green);"><b>After listening (speaking):</b> Does a situation like this happen at DANA? Who would be in this meeting in real life? What would YOUR department do first?</div>
+</section>
+
+<!-- ============ 7. GRAMMAR ============ -->
+<section id="s6">
+  <h2>7 · Grammar for Work</h2>
+  <span class="time">⏱ 12 min</span>
+
+  <h3 style="color:var(--blue);">Part A · Describing trends <span class="tag g">José</span> <span class="tag b">Gustavo</span></h3>
+  <div class="box">To talk about a problem getting better or worse over time, use:<br>
+  📈 <b>go up / increase / rise</b> &nbsp;·&nbsp; 📉 <b>go down / decrease / fall</b> &nbsp;·&nbsp; ➡️ <b>remain stable / stay the same</b><br>
+  With numbers: <i>"Returns <b>went up from</b> 3% <b>to</b> 5%." · "Costs <b>increased by</b> 4%."</i></div>
+
+  <p><b>Look at the chart and complete the sentences:</b></p>
+  <svg viewBox="0 0 460 230" style="width:100%; max-width:460px; background:#fdfefe; border:1px solid #d5dbdb; border-radius:8px;">
+    <text x="230" y="22" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a5276">Damaged returns – Brake pads (%)</text>
+    <line x1="50" y1="190" x2="430" y2="190" stroke="#7b8a8b"/>
+    <line x1="50" y1="40" x2="50" y2="190" stroke="#7b8a8b"/>
+    <rect x="80"  y="145" width="50" height="45"  fill="#5dade2"/><text x="105" y="137" text-anchor="middle" font-size="12">3%</text><text x="105" y="207" text-anchor="middle" font-size="12">Week 1</text>
+    <rect x="170" y="115" width="50" height="75"  fill="#5dade2"/><text x="195" y="107" text-anchor="middle" font-size="12">5%</text><text x="195" y="207" text-anchor="middle" font-size="12">Week 2</text>
+    <rect x="260" y="55"  width="50" height="135" fill="#ec7063"/><text x="285" y="47"  text-anchor="middle" font-size="12">9%</text><text x="285" y="207" text-anchor="middle" font-size="12">Week 3</text>
+    <rect x="350" y="55"  width="50" height="135" fill="#ec7063"/><text x="375" y="47"  text-anchor="middle" font-size="12">9%</text><text x="375" y="207" text-anchor="middle" font-size="12">Week 4</text>
+  </svg>
+
+  <p class="gap" style="margin-top:12px;">1. From Week 1 to Week 2, damaged returns
+    <select data-a="went up"><option></option><option>went up</option><option>went down</option><option>remained stable</option></select>
+    <select data-a="from"><option></option><option>from</option><option>by</option><option>to</option></select> 3% to 5%.</p>
+  <p class="gap">2. From Week 2 to Week 3, damaged returns
+    <select data-a="increased"><option></option><option>fell</option><option>increased</option><option>remained stable</option></select>
+    <select data-a="by"><option></option><option>from</option><option>by</option><option>to</option></select> 4%.</p>
+  <p class="gap">3. From Week 3 to Week 4, damaged returns
+    <select data-a="remained stable"><option></option><option>fell</option><option>rose</option><option>remained stable</option></select>.</p>
+  <button class="action" onclick="checkGaps('s6','gA')">Check Part A ✓</button>
+
+  <h3 style="color:var(--blue); margin-top:24px;">Part B · Suggestions: should / could / might <span class="tag o">Carolina</span> <span class="tag r">Nancy</span></h3>
+  <div class="box">When we suggest an action without being too direct, we use <b>should / could / might + verb</b>:<br>
+  <i>"We <b>should</b> run a pilot before the full roll-out."<br>
+  "It <b>might</b> help to update the training manual."<br>
+  "We <b>could</b> ask the operators for feedback."</i><br>
+  <span style="font-size:.9em; color:#7b8a8b;">Note: more than one modal can sometimes be correct — talk about it with your teacher!</span></div>
+
+  <button class="action" onclick="toggleReveal(this)">📖 Ver gramática: should vs. could vs. might</button>
+  <div class="reveal">
+    <b>should</b> — the strongest of the three. It means "this is the right / best thing to do" (close to "it's a good idea to..."). <i>"We should run a pilot first."</i><br><br>
+    <b>could</b> — suggests one possible option among others, without saying it's the best one. <i>"We could ask the operators" (= it's possible — there might be other options too).</i><br><br>
+    <b>might</b> — a softer, more tentative suggestion, often used with "it might help / be useful to...". <i>"It might help to update the manual" (= maybe worth trying, but not certain).</i><br><br>
+    In short: <b>should</b> = recommendation · <b>could</b> = possibility / option · <b>might</b> = tentative idea.
+  </div>
+
+  <p><b>Complete the sentences with should, could or might:</b></p>
+  <div id="suggestEx">
+    <p class="gap">1. Before we roll this out everywhere, we <input data-a="should" size="8"> run a small pilot in one plant first.</p>
+    <p class="gap">2. It <input data-a="might" size="8"> help if we updated the training manual with more pictures and videos.</p>
+    <p class="gap">3. We <input data-a="could" size="8"> ask the night-shift operators for feedback — they know the process best.</p>
+    <p class="gap">4. Carolina, you <input data-a="should" size="8"> check if there are any gaps in the training schedule this week.</p>
+  </div>
+  <button class="action" onclick="checkGaps('s6','gB')">Check Part B ✓</button>
+
+  <div class="box" style="border-left-color:var(--green); margin-top:18px;"><b>Your turn (speaking):</b><br>
+  · <b>José:</b> If defects suddenly increased in your area, what would you look at first to identify the root cause?<br>
+  · <b>Gustavo:</b> Describe the chart above as if you were presenting it to the team.<br>
+  · <b>Carolina:</b> Suggest a plan for the night-shift training using should / could / might.<br>
+  · <b>Nancy:</b> Explain how you would break down the costs of extra training versus the cost of damaged returns.</div>
+</section>
+
+<!-- ============ 8. ROLE-PLAY ============ -->
+<section id="s7">
+  <h2>8 · Role-play: The Process Improvement Meeting</h2>
+  <span class="time">⏱ 12 min</span>
+  <div class="box"><b>Situation:</b> After breaking down the data, the team found: the <b>night shift has 18% damaged returns</b>, but the <b>day shift only has 4%</b>. Now the team must decide: <b>(A)</b> pause the new packaging process and go back to the old one while training is finished, or <b>(B)</b> keep the new process and add extra training sessions this week (which means overtime costs). Discuss and reach a decision together!</div>
+
+  <div class="role" style="border-color:var(--green); background:var(--green-l);">
+    <b>🔍 José – Quality</b><br>
+    You have the inspection data: night shift 18%, day shift 4%. Axle and brake parts are safety-critical, so quality comes first for you — but you understand the cost concerns. Say you want to get to the bottom of this before deciding.
+  </div>
+  <div class="role" style="border-color:var(--blue); background:var(--blue-l);">
+    <b>⚙️ Gustavo – Engineering &amp; Processes</b><br>
+    You designed the new packaging process — when it's followed correctly, it actually reduces damage. You don't want to go back to the old process (it would waste the new materials). Propose running a pilot with extra training on the night shift first, then rolling it out fully.
+  </div>
+  <div class="role" style="border-color:var(--orange); background:var(--orange-l);">
+    <b>👥 Carolina – Human Resources</b><br>
+    You're in charge of training. You could come up with an extra training plan for the night shift this week, but it needs approval for overtime hours. Suggest a possible schedule using should / could / might.
+  </div>
+  <div class="role" style="border-color:var(--red); background:var(--red-l);">
+    <b>💰 Nancy – Finance</b><br>
+    You have the numbers: extra training this week costs less than the damaged returns are costing the company right now, but the team needs to cut back on something else to cover it. Help the team decide what's most cost-effective.
+  </div>
+
+  <div class="card"><b>Useful phrases for the meeting</b><br>
+  · Let's get to the bottom of this.<br>
+  · I think we should look into...<br>
+  · We could come up with a plan to...<br>
+  · Let's not cut back on training / quality.<br>
+  · Are we all on the same page?<br>
+  · So, to sum up, we've decided to...</div>
+
+  <div class="box" style="border-left-color:var(--orange);"><b>👩‍🏫 If someone is absent:</b> the teacher takes their role, or one student plays two roles. With 2 students: José + Gustavo's data vs. Carolina + Nancy's numbers.</div>
+</section>
+
+<!-- ============ 9. WRAP-UP ============ -->
+<section id="s8">
+  <h2>9 · Wrap-up Quiz</h2>
+  <span class="time">⏱ 8 min</span>
+  <div class="box">Let's review everything from today (and a bit from last class). Choose the correct answer!</div>
+  <div id="wrapQuiz"></div>
+  <div class="score" id="wrapScore"></div>
+  <div class="box" style="border-left-color:var(--green); margin-top:16px;"><b>Final questions (speaking):</b><br>
+  1. Which expression from today will you use this week at work?<br>
+  2. José: how would you get to the bottom of a quality problem in your area?<br>
+  3. Gustavo: "returns went up by 4%" vs. "went up to 4%" — what's the difference?<br>
+  4. What does "let's not cut back on quality" mean?</div>
+</section>
+
+</main>
+
+<footer>Made for DANA Group 5 · Wednesdays &amp; Fridays 13:00–14:00</footer>
+
+<script>
+/* ---------- Navigation ---------- */
+const navBtns = document.querySelectorAll('#nav button');
+navBtns.forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('visible'));
+  navBtns.forEach(x => x.classList.remove('active'));
+  document.getElementById(b.dataset.s).classList.add('visible');
+  b.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}));
+
+/* ---------- Warm-up ---------- */
+const warmQs = [
+  "Tell us about something at work you need to FOLLOW UP ON this week.",
+  "When was the last time you had to BREAK DOWN a report or some numbers? What did you find?",
+  "Has your department ever ROLLED OUT a new system or process? What happened?",
+  "Give an example of a situation when it's important for a team to be ON THE SAME PAGE.",
+  "How do you usually OPEN a meeting at work?",
+  "Give an example of a sentence you use to CLARIFY something you don't understand.",
+  "How do you PRESENT A PROBLEM to your manager without sounding too negative?",
+  "What phrase do you use to PROPOSE A SOLUTION in a meeting?",
+  "How do you show that you AGREE with a colleague's idea?",
+  "How do you CLOSE a meeting or a conversation politely?"
+];
+let wi = -1;
+function nextWarm(){
+  wi = (wi + 1) % warmQs.length;
+  document.getElementById('warmQ').textContent = "💬 " + warmQs[wi];
+}
+
+/* ---------- Text-to-speech (🔊 buttons) ---------- */
+let enVoice = null;
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  enVoice = vs.find(v => v.lang === 'en-US') || vs.find(v => v.lang.startsWith('en')) || null;
+}
+if(window.speechSynthesis){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+document.querySelectorAll('.say').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if(!window.speechSynthesis){ alert('Sorry, this browser does not support speech.'); return; }
+    speechSynthesis.cancel();
+    document.querySelectorAll('.say.playing').forEach(b => b.classList.remove('playing'));
+    const u = new SpeechSynthesisUtterance(btn.dataset.say);
+    u.lang = 'en-US';
+    if(enVoice) u.voice = enVoice;
+    u.rate = 0.9;
+    btn.classList.add('playing');
+    u.onend = () => btn.classList.remove('playing');
+    u.onerror = () => btn.classList.remove('playing');
+    speechSynthesis.speak(u);
+  });
+});
+
+/* ---------- Listening: play the whole meeting ---------- */
+const meetingScript = "Pedro, Quality: Thanks for joining, everyone. As you know, we rolled out the new packaging process for the brake pads three weeks ago. " +
+  "Marina, Engineering: Right, the new boxes were supposed to reduce damage during shipping. " +
+  "Pedro: That's the problem. Damaged returns actually went up, from three percent to nine percent. " +
+  "Marina: Nine percent? That's a big increase. We need to look into this quickly. " +
+  "Sofia, HR: Could it be a training issue? The new process is more complicated, and some operators on the night shift haven't finished the training yet. " +
+  "Pedro: That's possible. Let's break down the data by shift and see if the night shift has more damaged returns. " +
+  "Diego, Finance: I can help with that. I have the return data by date and shift in a spreadsheet. " +
+  "Marina: Good. And if it is a training problem, we'll need to come up with a plan to finish the training fast, but that means more overtime. " +
+  "Diego: We do have some budget for overtime this quarter, but we'd need to cut back on other expenses if we use it. " +
+  "Pedro: OK. So, Diego breaks down the data by shift, Marina looks into the new packaging design, and Sofia checks the training schedule. Let's meet again on Friday and make sure we're all on the same page before we decide anything. " +
+  "All: Sounds good. Perfect. See you Friday.";
+function playMeeting(){
+  if(!window.speechSynthesis){ alert('Sorry, this browser does not support speech.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(meetingScript);
+  u.lang = 'en-US';
+  if(enVoice) u.voice = enVoice;
+  u.rate = 0.92;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Find the Mistake flashcards ---------- */
+const mistakes = [
+  {bad:"Let's look in why the machine keeps stopping every hour.",
+   fix:"Let's look into why the machine keeps stopping every hour.",
+   why:"LOOK INTO (not 'look in') means to investigate a problem."},
+  {bad:"The team came up a great idea to reduce waste.",
+   fix:"The team came up with a great idea to reduce waste.",
+   why:"COME UP WITH = to think of an idea — don't forget WITH."},
+  {bad:"Finance wants to cut back of unnecessary travel this year.",
+   fix:"Finance wants to cut back on unnecessary travel this year.",
+   why:"The preposition is ON: cut back ON something."},
+  {bad:"We need to get to the bottom on this before we decide.",
+   fix:"We need to get to the bottom of this before we decide.",
+   why:"The idiom is GET TO THE BOTTOM OF something."},
+  {bad:"If the pilot fails, we'll go back to the drawing table.",
+   fix:"If the pilot fails, we'll go back to the drawing board.",
+   why:"The idiom is 'back to the drawing BOARD', not 'drawing table'."},
+  {bad:"Let's make sure everyone is in the same page before the meeting.",
+   fix:"Let's make sure everyone is on the same page before the meeting.",
+   why:"Review from last class: the idiom uses ON, not IN — to be ON the same page."},
+  {bad:"Can you break up the numbers by shift so we can see where the problem is?",
+   fix:"Can you break down the numbers by shift so we can see where the problem is?",
+   why:"Review: BREAK DOWN (data/numbers) = analyze in detail. BREAK UP = end a relationship or separate into pieces."}
+];
+const fc = document.getElementById('flashCards');
+mistakes.forEach((m,i)=>{
+  const card = document.createElement('div');
+  card.className = 'flash';
+  card.innerHTML =
+    '<div class="flash-inner">' +
+      '<div class="flash-front"><div class="label">❌ CARD ' + (i+1) + ' — Find the mistake, then click to flip</div><p>"' + m.bad + '"</p></div>' +
+      '<div class="flash-back"><div class="label">✅ CORRECT VERSION</div><div class="fix">"' + m.fix + '"</div><div class="why">' + m.why + '</div></div>' +
+    '</div>';
+  card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+  fc.appendChild(card);
+});
+
+/* ---------- Transcript toggle ---------- */
+function toggleTranscript(){
+  document.getElementById('transcript').classList.toggle('shown');
+}
+
+/* ---------- Generic reveal toggle ---------- */
+function toggleReveal(btn){
+  const r = btn.nextElementSibling;
+  if(r) r.classList.toggle('shown');
+}
+
+/* ---------- Matching (vocabulary) ---------- */
+const pairs = [
+  ["identify","the root cause"],
+  ["run","a pilot"],
+  ["update","the procedure"],
+  ["track","the results"]
+];
+const left = pairs.map((p,i)=>({t:p[0], k:i}));
+const right = pairs.map((p,i)=>({t:p[1], k:i})).sort(()=>Math.random()-.5);
+const grid = document.getElementById('matchVocab');
+let sel = null;
+function makeItem(o, side){
+  const d = document.createElement('div');
+  d.className = 'match-item';
+  d.textContent = o.t;
+  d.dataset.k = o.k; d.dataset.side = side;
+  d.addEventListener('click', ()=>{
+    if(d.classList.contains('done')) return;
+    if(!sel){ sel = d; d.classList.add('sel'); return; }
+    if(sel === d){ d.classList.remove('sel'); sel = null; return; }
+    if(sel.dataset.side === d.dataset.side){ sel.classList.remove('sel'); sel = d; d.classList.add('sel'); return; }
+    if(sel.dataset.k === d.dataset.k){
+      sel.classList.remove('sel'); sel.classList.add('done'); d.classList.add('done');
+    } else {
+      d.classList.add('shake'); sel.classList.add('shake');
+      const a = sel;
+      setTimeout(()=>{ d.classList.remove('shake'); a.classList.remove('shake','sel'); }, 350);
+    }
+    sel = null;
+  });
+  return d;
+}
+for(let i=0;i<4;i++){ grid.appendChild(makeItem(left[i],'L')); grid.appendChild(makeItem(right[i],'R')); }
+
+/* ---------- Gap checking ---------- */
+function norm(s){ return s.trim().toLowerCase().replace(/\s+/g,' '); }
+function checkGaps(sectionId, part){
+  let sec = document.getElementById(sectionId);
+  let fields = sec.querySelectorAll('.gap input, .gap select');
+  if(sectionId==='s6'){
+    fields = part==='gA'
+      ? sec.querySelectorAll('p.gap select')
+      : sec.querySelectorAll('#suggestEx input');
+  }
+  fields.forEach(f=>{
+    const ok = norm(f.value) === norm(f.dataset.a);
+    f.classList.toggle('ok', ok);
+    f.classList.toggle('no', !ok && f.value.trim() !== '');
+    if(!ok && f.value.trim() === ''){ f.classList.remove('ok','no'); }
+  });
+}
+
+/* ---------- Generic MC quiz builder ---------- */
+function buildQuiz(containerId, questions, scoreId){
+  const c = document.getElementById(containerId);
+  let answered = 0, score = 0;
+  questions.forEach((q,qi)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.background = '#fdfefe';
+    card.style.border = '1px solid #d5dbdb';
+    const p = document.createElement('p');
+    p.innerHTML = '<b>' + (qi+1) + '.</b> ' + q.q;
+    card.appendChild(p);
+    let done = false;
+    q.o.forEach((opt,oi)=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        if(done) return;
+        done = true; answered++;
+        if(oi === q.a){ b.classList.add('correct'); score++; }
+        else {
+          b.classList.add('wrong');
+          card.querySelectorAll('.opt')[q.a].classList.add('correct');
+        }
+        if(scoreId && answered === questions.length){
+          document.getElementById(scoreId).textContent =
+            '🏆 Score: ' + score + ' / ' + questions.length +
+            (score === questions.length ? ' — Excellent!' : score >= questions.length*0.7 ? ' — Well done!' : ' — Let\'s review together!');
+        }
+      });
+      card.appendChild(b);
+    });
+    c.appendChild(card);
+  });
+}
+
+/* ---------- Warm-up quiz (last class review) ---------- */
+buildQuiz('warmQuiz', [
+  {q:"\"I'll ___ with the supplier and make sure the parts arrive on time.\"", o:["follow up","break down","roll out"], a:0},
+  {q:"\"Can you ___ these numbers by department? I want to see where the costs come from.\"", o:["roll out","break down","follow up"], a:1},
+  {q:"\"We're going to ___ the new safety procedure to all shifts next week.\"", o:["break down","roll out","follow up"], a:1},
+  {q:"\"Before we decide, let's make sure we're all ___ the same page.\"", o:["in","on","at"], a:1},
+  {q:"To open a meeting politely, you can say:", o:["\"Thanks for joining, everyone.\"","\"Give me the numbers now.\"","\"I don't have time for this.\""], a:0},
+  {q:"To propose a solution in a meeting, you can say:", o:["\"What if we...?\"","\"I don't care.\"","\"That's not my problem.\""], a:0}
+], 'warmScore');
+
+/* ---------- Phrasal verbs quiz ---------- */
+buildQuiz('pvQuiz', [
+  {q:"The machine keeps stopping for no reason. Can you ______ it?", o:["look into","come up with","cut back on"], a:0},
+  {q:"We need someone to ______ a few ideas before the meeting tomorrow.", o:["cut back on","come up with","look into"], a:1},
+  {q:"The company wants to ______ travel expenses this year.", o:["come up with","look into","cut back on"], a:2},
+  {q:"Quality found a problem with the new supplier. Can someone ______ it before Friday?", o:["look into","come up with","cut back on"], a:0},
+  {q:"We're over budget this month — we really need to ______ extra expenses.", o:["look into","cut back on","come up with"], a:1},
+  {q:"In the meeting, Carolina ______ a great idea for the night-shift training schedule.", o:["cut back on","looked into","came up with"], a:2}
+]);
+
+/* ---------- Idioms quiz ---------- */
+buildQuiz('idQuiz', [
+  {q:"\"We spent two weeks on this data, but something's still wrong. We need to find the real reason.\" ➜ Let's...", o:["get to the bottom of this","go back to the drawing board","cut back on this"], a:0},
+  {q:"\"The new design didn't work at all, so the team has to start planning again from zero.\" ➜ They're going...", o:["on the same page","back to the drawing board","getting to the bottom of it"], a:1},
+  {q:"\"Nobody knows why the machine keeps breaking down. We really need to find out the real reason.\" ➜ We need to...", o:["get to the bottom of this","cut back on this","be on the same page"], a:0},
+  {q:"\"The first packaging design completely failed, so the team started from zero with a new one.\" ➜ The team went...", o:["on the same page","back to the drawing board","to the bottom of it"], a:1}
+]);
+
+/* ---------- Listening quiz ---------- */
+buildQuiz('listQuiz', [
+  {q:"What did DANA roll out three weeks ago?", o:["A new packaging process for brake pads","A new software system","A new supplier contract"], a:0},
+  {q:"What happened to damaged returns after the new process started?", o:["They went down to 1%","They went up from 3% to 9%","They stayed the same"], a:1},
+  {q:"What does Sofia think might be causing the problem?", o:["A training issue on the night shift","A problem with the supplier","A computer error"], a:0},
+  {q:"What will Diego do?", o:["Break down the return data by shift","Roll out a new process","Look into the packaging design"], a:0},
+  {q:"What will Marina do?", o:["Check the training schedule","Look into the new packaging design","Cut back on overtime"], a:1},
+  {q:"\"Let's make sure we're all on the same page\" means...", o:["read the same document","agree and have the same information","work in the same office"], a:1}
+]);
+
+/* ---------- Wrap-up quiz ---------- */
+buildQuiz('wrapQuiz', [
+  {q:"\"I'll ___ with the supplier tomorrow to make sure everything is OK.\"", o:["follow up","look into","cut back"], a:0},
+  {q:"\"Can you ___ these numbers by department?\"", o:["roll out","break down","come up"], a:1},
+  {q:"\"Next month we will ___ the new safety procedure to all plants.\"", o:["roll out","break down","look into"], a:0},
+  {q:"\"Before we decide, let's make sure we're all ___ the same page.\"", o:["in","on","at"], a:1},
+  {q:"\"We need to ___ why the defect rate suddenly went up.\"", o:["look into","come up","cut back"], a:0},
+  {q:"\"The team ___ with a great idea to reduce waste.\"", o:["cut back","came up","broke down"], a:1},
+  {q:"\"Finance wants to ___ on unnecessary travel this year.\"", o:["cut back","look","come up"], a:0},
+  {q:"\"Let's ___ this problem before we make any decisions.\" (idiom)", o:["get to the bottom of","go back to the drawing board on","cut back on"], a:0},
+  {q:"\"Damaged returns increased ___ 3% to 9% in three weeks.\"", o:["by","from","at"], a:1},
+  {q:"\"Before rolling this out everywhere, we ___ run a small pilot first.\"", o:["should","is","be"], a:0}
+], 'wrapScore');
+</script>
+</body>
+</html>
